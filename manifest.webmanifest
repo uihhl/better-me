@@ -1,0 +1,16 @@
+{
+  "name": "做更好的自己",
+  "short_name": "做更好的自己",
+  "description": "73 天个人习惯改善 · 动和不动时间都一样会流逝，但动起来可以获得一个进步的自己",
+  "lang": "zh-CN",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F7F5",
+  "theme_color": "#F6F7F5",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
