@@ -20,6 +20,8 @@ const TodayView = {
     const actions = DB.list('daily_actions', { from: today, to: today });
     const sleeps = DB.list('sleep_logs', { from: today, to: today });
     const weights = DB.list('weight_logs', { from: today, to: today });
+    const ideas = DB.list('ideas', {});
+    const startupToday = DB.list('startup_actions', { from: today, to: today });
 
     const exMin = exercises.reduce(function (s, r) { return s + num(r.duration_min); }, 0);
     const target = num(profile.water_target_ml) || 2000;
@@ -109,13 +111,22 @@ const TodayView = {
 
       '<div class="card">' +
         '<div class="card-title">创业主线</div>' +
-        '<div class="empty">灵感箱、每日创业动作、里程碑时间线 · 第二阶段开放</div>' +
+        '<div class="overview-grid">' +
+          '<div class="ov-item"><div class="ov-num">' + ideas.length + '</div><div class="ov-label">灵感</div></div>' +
+          '<div class="ov-item"><div class="ov-num">' + startupToday.length + '</div><div class="ov-label">今日动作</div></div>' +
+        '</div>' +
+        '<button class="btn btn-primary soft btn-block btn-sm" style="margin-top:10px" data-goto-tab="startup">去创业页 ›</button>' +
       '</div>' +
 
       '<div class="footnote">' + DISCLAIMER + '</div>';
   },
 
   afterRender(container) {
+    // 跳转到某个 Tab（如创业页）
+    container.querySelectorAll('[data-goto-tab]').forEach(function (el) {
+      el.addEventListener('click', function () { App.navigate(el.getAttribute('data-goto-tab')); });
+    });
+
     // 清单项跳转
     const gotoMap = {
       water: { category: 'water' },

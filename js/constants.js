@@ -130,3 +130,88 @@ const DIET_RULE_HINTS = {
 
 // 行动计数快速入口占位示例
 const ACTION_EXAMPLES = ['收拾了客厅', '换了猫砂', '刷了鞋'];
+
+// ==========================================
+//  第二阶段：指标 / 创业 / 我的 相关枚举与文案
+// ==========================================
+
+// 血糖类型
+const GLUCOSE_TYPES = [
+  { key: 'fasting', label: '空腹' },
+  { key: 'postprandial_2h', label: '餐后 2 小时' },
+  { key: 'random', label: '随机' },
+];
+
+// 围度部位
+const MEASUREMENT_TYPES = [
+  { key: 'waist', label: '腰围' },
+  { key: 'hip', label: '臀围' },
+  { key: 'chest', label: '胸围' },
+  { key: 'thigh', label: '大腿围' },
+  { key: 'arm', label: '上臂围' },
+  { key: 'calf', label: '小腿围' },
+];
+
+// 月经经量与痛经
+const PERIOD_FLOWS = [
+  { key: 'light', label: '偏少' },
+  { key: 'medium', label: '正常' },
+  { key: 'heavy', label: '偏多' },
+];
+const PERIOD_PAIN = [
+  { key: 'none', label: '无' },
+  { key: 'mild', label: '轻微' },
+  { key: 'moderate', label: '可忍' },
+  { key: 'severe', label: '明显' },
+];
+const PERIOD_WARNING = '如果出现连续出血超过 8 天、出血量明显增多或剧烈腹痛，建议及时就医。';
+
+// 灵感箱
+const IDEA_TYPES = [
+  { key: 'idea', label: '想法' },
+  { key: 'topic', label: '选题' },
+  { key: 'material', label: '素材' },
+  { key: 'product', label: '产品' },
+];
+const IDEA_STATUSES = [
+  { key: 'inbox', label: '待处理' },
+  { key: 'doing', label: '进行中' },
+  { key: 'done', label: '已转化' },
+  { key: 'parked', label: '先放着' },
+];
+
+// 创业动作分类
+const STARTUP_ACTION_TYPES = [
+  { key: 'content', label: '内容' },
+  { key: 'product', label: '产品' },
+  { key: 'channel', label: '渠道' },
+  { key: 'learning', label: '学习' },
+  { key: 'other', label: '其他' },
+];
+
+// 里程碑阶段（灵感池 → 选题 → 素材 → 作品 → 发布）
+const MILESTONE_STAGES = [
+  { key: 'idea_pool', label: '灵感池' },
+  { key: 'topic', label: '选题筛选' },
+  { key: 'material', label: '素材积累' },
+  { key: 'draft', label: '作品雏形' },
+  { key: 'publish', label: '发布尝试' },
+];
+
+// 复查项目
+const CHECKUP_TYPES = [
+  { key: 'liver', label: '肝功能' },
+  { key: 'uric', label: '尿酸' },
+  { key: 'glucose', label: '血糖' },
+  { key: 'bp', label: '血压' },
+  { key: 'other', label: '其他' },
+];
+
+// 科普（医学边界：只科普，不诊断）
+const HEALTH_INFO = [
+  { title: '关于体重', text: '体重受水分、饮食、运动等多重因素影响，建议固定时间（如晨起空腹）记录，看长期趋势而非单日波动，每周称 2–3 次即可。' },
+  { title: '关于尿酸', text: '尿酸偏高常见于高嘌呤饮食、饮水不足等。多喝水、控制海鲜 / 动物内脏 / 浓肉汤，有助于尿酸代谢。是否用药请遵医嘱。' },
+  { title: '关于血糖', text: '规律作息、控制精制主食和含糖饮料、餐后适当活动，有助于血糖平稳。空腹与餐后数值意义不同，异常请咨询医生。' },
+  { title: '关于血压', text: '测量前建议静坐 5 分钟，同一时间段多次测量更可比。持续偏高请及时就医。' },
+  { title: '关于运动', text: '当前阶段以低强度为主（轻松 / 微喘），循序渐进。运动中如出现胸闷、明显不适，请立即停止。' },
+];

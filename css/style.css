@@ -152,7 +152,8 @@ textarea { resize: vertical; min-height: 64px; }
 /* ============ 分类入口卡片 ============ */
 .entry-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--bg-card); border: none; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; cursor: pointer; font-family: var(--font); }
 .entry-card:active { opacity: 0.9; }
-.entry-card .ec-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.entry-card .ec-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+.entry-card .ec-icon svg { width: 22px; height: 22px; }
 .entry-card .ec-main { flex: 1; min-width: 0; }
 .entry-card .ec-title { font-size: 0.96rem; font-weight: 600; }
 .entry-card .ec-sub { font-size: 0.76rem; color: var(--text-3); margin-top: 1px; }
@@ -172,10 +173,10 @@ textarea { resize: vertical; min-height: 64px; }
 }
 .tabbar .tab {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  background: none; border: none; cursor: pointer; color: var(--text-3); font-size: 0.66rem; font-family: var(--font); padding: 6px 0;
+  background: none; border: none; cursor: pointer; color: var(--text-2); font-size: 0.66rem; font-family: var(--font); padding: 6px 0;
 }
 .tabbar .tab.on { color: var(--accent); }
-.tabbar .tab svg { width: 22px; height: 22px; }
+.tabbar .tab svg { width: 24px; height: 24px; }
 
 /* ============ 计时器遮罩 ============ */
 .overlay { position: fixed; inset: 0; background: rgba(20, 26, 22, 0.45); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 20px; animation: fadeIn 0.2s ease; }
@@ -205,3 +206,34 @@ textarea { resize: vertical; min-height: 64px; }
 @media (min-width: 561px) {
   .view { padding: 24px 24px calc(var(--tab-h) + 32px); }
 }
+
+/* ============ 图表 / 日历 / 里程碑 / 科普（第二阶段） ============ */
+.chart { width: 100%; height: auto; display: block; }
+.chart-meta { font-size: 0.76rem; color: var(--text-3); margin-top: 8px; text-align: center; }
+
+.heatmap { display: grid; grid-template-rows: repeat(7, 12px); grid-auto-flow: column; gap: 3px; overflow-x: auto; padding-bottom: 4px; }
+.hm-cell { width: 12px; height: 12px; border-radius: 3px; background: #EDEFEC; flex-shrink: 0; }
+.hm-cell.lv1 { background: rgba(59, 125, 95, 0.25); }
+.hm-cell.lv2 { background: rgba(59, 125, 95, 0.5); }
+.hm-cell.lv3 { background: var(--accent); }
+
+.stage-cmp { margin-bottom: 12px; }
+.stage-cmp:last-child { margin-bottom: 0; }
+.sc-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+.sc-name { font-size: 0.88rem; font-weight: 600; }
+.sc-range { font-size: 0.72rem; color: var(--text-3); }
+.sc-grid { display: flex; gap: 8px; }
+.sc-item { flex: 1; text-align: center; background: var(--accent-soft-2); border-radius: var(--radius-sm); padding: 8px 4px; }
+.sc-item .sc-num { font-size: 1.1rem; font-weight: 700; color: var(--accent-strong); }
+.sc-item .sc-label { font-size: 0.68rem; color: var(--text-3); }
+
+.ms-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.ms-row:last-child { border-bottom: none; }
+.ms-dot { width: 22px; height: 22px; border-radius: 50%; background: #EDEFEC; color: var(--text-3); font-size: 0.72rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ms-dot.done { background: var(--accent); color: #fff; }
+.ms-name { flex: 1; font-size: 0.9rem; }
+
+.health-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.health-item:last-child { border-bottom: none; }
+.health-title { font-size: 0.88rem; font-weight: 600; color: var(--accent-strong); }
+.health-text { font-size: 0.82rem; color: var(--text-2); margin-top: 2px; line-height: 1.6; }

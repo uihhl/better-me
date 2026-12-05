@@ -8,9 +8,15 @@
 const RECORD_ENTRIES = [
   { key: 'meal', title: '饮食', sub: '记一餐：餐次 + 品类 + 份量' },
   { key: 'exercise', title: '运动', sub: '记一次运动：类型 + 时长 + 强度' },
-  { key: 'metrics', title: '身体指标', sub: '体重、饮水（围度 / 血糖等第二阶段）' },
+  { key: 'water', title: '喝水', sub: '记一杯水，看今日进度' },
+  { key: 'weight', title: '体重', sub: '每周 2–3 次，看长期趋势' },
   { key: 'sleep', title: '作息与情绪', sub: '上床 / 起床时间 + 情绪标签' },
   { key: 'action', title: '行动计数', sub: '记一件做成的小事' },
+  { key: 'glucose', title: '血糖', sub: '空腹 / 餐后 / 随机' },
+  { key: 'uric', title: '尿酸', sub: '记录数值，遵医嘱复查' },
+  { key: 'bp', title: '血压', sub: '收缩压 / 舒张压' },
+  { key: 'measure', title: '围度', sub: '腰 / 臀 / 大腿等' },
+  { key: 'period', title: '月经', sub: '记录周期与不适' },
 ];
 
 // 饮食规则提示（第 6.2 / 9.3 节）
@@ -62,11 +68,7 @@ const RecordView = {
   },
 
   open(key, preset) {
-    let category = key;
-    let p = preset || {};
-    if (key === 'water') { category = 'metrics'; p = { section: 'water' }; }
-    else if (key === 'weight') { category = 'metrics'; p = { section: 'weight' }; }
-    this.mode = { category: category, preset: p };
+    this.mode = { category: key, preset: preset || {} };
     this.notice = null;
     App.render();
   },
@@ -100,9 +102,15 @@ const RecordView = {
     const c = mode.category;
     if (c === 'meal') return this.renderMeal();
     if (c === 'exercise') return this.renderExercise(mode.preset);
-    if (c === 'metrics') return this.renderMetrics(mode.preset);
+    if (c === 'weight') return this.renderWeight();
+    if (c === 'water') return this.renderWater();
     if (c === 'sleep') return this.renderSleep();
     if (c === 'action') return this.renderAction(mode.preset);
+    if (c === 'glucose') return this.renderGlucose();
+    if (c === 'uric') return this.renderUric();
+    if (c === 'bp') return this.renderBp();
+    if (c === 'measure') return this.renderMeasure();
+    if (c === 'period') return this.renderPeriod();
     return '';
   },
 
@@ -122,9 +130,15 @@ const RecordView = {
     });
     if (c === 'meal') this.bindMeal(container);
     else if (c === 'exercise') this.bindExercise(container, mode.preset);
-    else if (c === 'metrics') this.bindMetrics(container, mode.preset);
+    else if (c === 'weight') this.bindWeight(container);
+    else if (c === 'water') this.bindWater(container);
     else if (c === 'sleep') this.bindSleep(container);
     else if (c === 'action') this.bindAction(container, mode.preset);
+    else if (c === 'glucose') this.bindGlucose(container);
+    else if (c === 'uric') this.bindUric(container);
+    else if (c === 'bp') this.bindBp(container);
+    else if (c === 'measure') this.bindMeasure(container);
+    else if (c === 'period') this.bindPeriod(container);
   },
 
   noticeBlock() {
@@ -250,56 +264,23 @@ const RecordView = {
     });
   },
 
-  // ============ 身体指标 ============
-  renderMetrics(preset) {
-    const today = todayStr();
-    const waterToday = DB.list('water_logs', { from: today, to: today }).reduce(function (s, r) { return s + num(r.amount_ml); }, 0);
-    const target = num(DB.getProfile().water_target_ml) || 2000;
-
-    return subhead('身体指标') +
+  // ============ 体重 ============
+  renderWeight() {
+    return subhead('体重') +
       this.noticeBlock() +
-      '<div class="card" data-section="weight">' +
-        '<div class="card-title">体重 <span class="hint">每周 2–3 次，非每日必记</span></div>' +
-        '<div class="field"><div class="field-label">晨起体重（kg） <span class="optional">（可选）</span></div><input type="number" id="wt-kg" inputmode="decimal" step="0.1" placeholder="如 114.5"></div>' +
+      '<div class="card">' +
+        '<div class="card-title">晨起体重 <span class="hint">每周 2–3 次，看长期趋势</span></div>' +
+        '<div class="field"><div class="field-label">体重（kg）</div><input type="number" id="wt-kg" inputmode="decimal" step="0.1" placeholder="如 114.5"></div>' +
         '<div class="field"><div class="field-label">备注 <span class="optional">（可选）</span></div><input type="text" id="wt-note" placeholder="空腹 / 便后等"></div>' +
         '<div class="field"><div class="field-label">日期</div>' + dateField('wt-date') + '</div>' +
         '<button class="btn btn-primary btn-block" data-submit="weight">保存体重</button>' +
         '<div style="margin-top:12px">' + historyHtml('weight_logs', function (r) {
           return '<div class="li-title">' + num(r.weight_kg) + ' kg</div>' + (r.note ? '<div class="li-sub">' + esc(r.note) + '</div>' : '');
         }) + '</div>' +
-      '</div>' +
-
-      '<div class="card" data-section="water">' +
-        '<div class="card-title">饮水 <span class="hint">今日 ' + waterToday + ' / ' + target + ' ml</span></div>' +
-        '<div class="seg" style="margin-bottom:12px">' +
-          '<button class="btn btn-primary soft btn-sm" data-water="250">+ 一杯 250ml</button>' +
-          '<button class="btn btn-primary soft btn-sm" data-water="500">+ 500ml</button>' +
-        '</div>' +
-        '<div class="field"><div class="field-label">或手动输入（ml）</div><input type="number" id="water-ml" inputmode="numeric" min="0" placeholder="如 300"></div>' +
-        '<div class="field"><div class="field-label">日期</div>' + dateField('water-date') + '</div>' +
-        '<button class="btn btn-primary btn-block" data-submit="water">记一次饮水</button>' +
-        '<div style="margin-top:12px">' + historyHtml('water_logs', function (r) {
-          return '<div class="li-title">' + num(r.amount_ml) + ' ml</div>';
-        }) + '</div>' +
-      '</div>' +
-
-      '<div class="card">' +
-        '<div class="card-title">更多指标</div>' +
-        '<div class="empty">围度、血糖、尿酸、血压 · 第二阶段开放</div>' +
       '</div>';
   },
 
-  bindMetrics(container, preset) {
-    function addWater(ml) {
-      DB.put('water_logs', { amount_ml: ml, log_date: todayStr() });
-      RecordView.notice = null;
-      App.render();
-      toast('已记 ' + ml + ' ml 水');
-    }
-    container.querySelectorAll('[data-water]').forEach(function (el) {
-      el.addEventListener('click', function () { addWater(num(el.getAttribute('data-water'))); });
-    });
-
+  bindWeight(container) {
     container.querySelector('[data-submit="weight"]').addEventListener('click', function () {
       const v = container.querySelector('#wt-kg').value;
       if (!v) { toast('填一下体重数值'); return; }
@@ -312,7 +293,43 @@ const RecordView = {
       App.render();
       toast('已记录体重');
     });
+  },
 
+  // ============ 喝水 ============
+  renderWater() {
+    const today = todayStr();
+    const waterToday = DB.list('water_logs', { from: today, to: today }).reduce(function (s, r) { return s + num(r.amount_ml); }, 0);
+    const target = num(DB.getProfile().water_target_ml) || 2000;
+    const pct = Math.min(100, Math.round(waterToday / target * 100));
+
+    return subhead('喝水') +
+      this.noticeBlock() +
+      '<div class="card">' +
+        '<div class="card-title">今日饮水 <span class="hint">' + waterToday + ' / ' + target + ' ml</span></div>' +
+        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+        '<div style="margin-top:14px;display:flex;gap:8px">' +
+          '<button class="btn btn-primary soft btn-block" data-water="250">+ 一杯 250ml</button>' +
+          '<button class="btn btn-primary soft btn-block" data-water="500">+ 500ml</button>' +
+        '</div>' +
+        '<div class="field" style="margin-top:12px"><div class="field-label">或手动输入（ml）</div><input type="number" id="water-ml" inputmode="numeric" min="0" placeholder="如 300"></div>' +
+        '<div class="field"><div class="field-label">日期</div>' + dateField('water-date') + '</div>' +
+        '<button class="btn btn-primary btn-block" data-submit="water">记一次饮水</button>' +
+        '<div style="margin-top:12px">' + historyHtml('water_logs', function (r) {
+          return '<div class="li-title">' + num(r.amount_ml) + ' ml</div>';
+        }) + '</div>' +
+      '</div>';
+  },
+
+  bindWater(container) {
+    function addWater(ml) {
+      DB.put('water_logs', { amount_ml: ml, log_date: todayStr() });
+      RecordView.notice = null;
+      App.render();
+      toast('已记 ' + ml + ' ml 水');
+    }
+    container.querySelectorAll('[data-water]').forEach(function (el) {
+      el.addEventListener('click', function () { addWater(num(el.getAttribute('data-water'))); });
+    });
     container.querySelector('[data-submit="water"]').addEventListener('click', function () {
       const v = num(container.querySelector('#water-ml').value);
       if (!v) { toast('填一下饮水量'); return; }
@@ -321,11 +338,181 @@ const RecordView = {
       App.render();
       toast('已记 ' + v + ' ml 水');
     });
+  },
 
-    if (preset && preset.section) {
-      const sec = container.querySelector('[data-section="' + preset.section + '"]');
-      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  // ============ 血糖 ============
+  renderGlucose() {
+    return subhead('血糖') +
+      this.noticeBlock() +
+      '<div class="card">' +
+        '<div class="card-title">记一次血糖 <span class="hint">仅供参考，异常请就医</span></div>' +
+        '<div class="field"><div class="field-label">类型</div><div class="seg" data-chips="gtype">' + renderChips(GLUCOSE_TYPES, new Set(['fasting'])) + '</div></div>' +
+        '<div class="field"><div class="field-label">数值（mmol/L）</div><input type="number" id="glu-value" inputmode="decimal" step="0.1" placeholder="如 5.2"></div>' +
+        '<div class="field"><div class="field-label">备注 <span class="optional">（可选）</span></div><input type="text" id="glu-note" placeholder="如 空腹晨起"></div>' +
+        '<div class="field"><div class="field-label">日期</div>' + dateField('glu-date') + '</div>' +
+        '<button class="btn btn-primary btn-block" data-submit="glucose">保存血糖</button>' +
+        '<div style="margin-top:12px">' + historyHtml('glucose_logs', function (r) {
+          return '<div class="li-title"><span class="tag">' + esc(labelOf(GLUCOSE_TYPES, r.type)) + '</span>' + num(r.value_mmol) + ' mmol/L</div>' + (r.note ? '<div class="li-sub">' + esc(r.note) + '</div>' : '');
+        }) + '</div>' +
+      '</div>';
+  },
+
+  bindGlucose(container) {
+    const gtype = new Set(['fasting']);
+    bindChips(container.querySelector('[data-chips="gtype"]'), GLUCOSE_TYPES, gtype, false);
+    container.querySelector('[data-submit="glucose"]').addEventListener('click', function () {
+      const v = container.querySelector('#glu-value').value;
+      if (!v) { toast('填一下血糖数值'); return; }
+      DB.put('glucose_logs', {
+        type: Array.from(gtype)[0] || 'fasting',
+        value_mmol: num(v),
+        note: container.querySelector('#glu-note').value.trim() || null,
+        log_date: container.querySelector('#glu-date').value || todayStr(),
+      });
+      RecordView.notice = null;
+      App.render();
+      toast('已记录血糖');
+    });
+  },
+
+  // ============ 尿酸 ============
+  renderUric() {
+    return subhead('尿酸') +
+      this.noticeBlock() +
+      '<div class="card">' +
+        '<div class="card-title">记一次尿酸 <span class="hint">数值仅供参考，遵医嘱</span></div>' +
+        '<div class="field"><div class="field-label">数值（μmol/L）</div><input type="number" id="uric-value" inputmode="numeric" placeholder="如 380"></div>' +
+        '<div class="field"><div class="field-label">备注 <span class="optional">（可选）</span></div><input type="text" id="uric-note" placeholder="如 空腹"></div>' +
+        '<div class="field"><div class="field-label">日期</div>' + dateField('uric-date') + '</div>' +
+        '<button class="btn btn-primary btn-block" data-submit="uric">保存尿酸</button>' +
+        '<div style="margin-top:12px">' + historyHtml('uric_acid_logs', function (r) {
+          return '<div class="li-title">' + num(r.value_umol) + ' μmol/L</div>' + (r.note ? '<div class="li-sub">' + esc(r.note) + '</div>' : '');
+        }) + '</div>' +
+      '</div>';
+  },
+
+  bindUric(container) {
+    container.querySelector('[data-submit="uric"]').addEventListener('click', function () {
+      const v = container.querySelector('#uric-value').value;
+      if (!v) { toast('填一下尿酸数值'); return; }
+      DB.put('uric_acid_logs', {
+        value_umol: num(v),
+        note: container.querySelector('#uric-note').value.trim() || null,
+        log_date: container.querySelector('#uric-date').value || todayStr(),
+      });
+      RecordView.notice = null;
+      App.render();
+      toast('已记录尿酸');
+    });
+  },
+
+  // ============ 血压 ============
+  renderBp() {
+    return subhead('血压') +
+      this.noticeBlock() +
+      '<div class="card">' +
+        '<div class="card-title">记一次血压 <span class="hint">静坐 5 分钟后再测更准</span></div>' +
+        '<div class="field"><div class="field-label">收缩压 / 高压（mmHg）</div><input type="number" id="bp-sys" inputmode="numeric" placeholder="如 118"></div>' +
+        '<div class="field"><div class="field-label">舒张压 / 低压（mmHg）</div><input type="number" id="bp-dia" inputmode="numeric" placeholder="如 76"></div>' +
+        '<div class="field"><div class="field-label">备注 <span class="optional">（可选）</span></div><input type="text" id="bp-note" placeholder="如 晨起"></div>' +
+        '<div class="field"><div class="field-label">日期</div>' + dateField('bp-date') + '</div>' +
+        '<button class="btn btn-primary btn-block" data-submit="bp">保存血压</button>' +
+        '<div style="margin-top:12px">' + historyHtml('bp_logs', function (r) {
+          return '<div class="li-title">' + num(r.systolic) + ' / ' + num(r.diastolic) + ' mmHg</div>' + (r.note ? '<div class="li-sub">' + esc(r.note) + '</div>' : '');
+        }) + '</div>' +
+      '</div>';
+  },
+
+  bindBp(container) {
+    container.querySelector('[data-submit="bp"]').addEventListener('click', function () {
+      const s = container.querySelector('#bp-sys').value, d = container.querySelector('#bp-dia').value;
+      if (!s || !d) { toast('填一下高压和低压'); return; }
+      DB.put('bp_logs', {
+        systolic: num(s),
+        diastolic: num(d),
+        note: container.querySelector('#bp-note').value.trim() || null,
+        log_date: container.querySelector('#bp-date').value || todayStr(),
+      });
+      RecordView.notice = null;
+      App.render();
+      toast('已记录血压');
+    });
+  },
+
+  // ============ 围度 ============
+  renderMeasure() {
+    return subhead('围度') +
+      this.noticeBlock() +
+      '<div class="card">' +
+        '<div class="card-title">记一次围度 <span class="hint">同一部位固定时间测更可比</span></div>' +
+        '<div class="field"><div class="field-label">部位</div><div class="seg" data-chips="mtype">' + renderChips(MEASUREMENT_TYPES, new Set(['waist'])) + '</div></div>' +
+        '<div class="field"><div class="field-label">数值（cm）</div><input type="number" id="mea-value" inputmode="decimal" step="0.1" placeholder="如 88.5"></div>' +
+        '<div class="field"><div class="field-label">备注 <span class="optional">（可选）</span></div><input type="text" id="mea-note" placeholder="如 空腹"></div>' +
+        '<div class="field"><div class="field-label">日期</div>' + dateField('mea-date') + '</div>' +
+        '<button class="btn btn-primary btn-block" data-submit="measure">保存围度</button>' +
+        '<div style="margin-top:12px">' + historyHtml('body_measurements', function (r) {
+          return '<div class="li-title"><span class="tag">' + esc(labelOf(MEASUREMENT_TYPES, r.type)) + '</span>' + num(r.value_cm) + ' cm</div>' + (r.note ? '<div class="li-sub">' + esc(r.note) + '</div>' : '');
+        }) + '</div>' +
+      '</div>';
+  },
+
+  bindMeasure(container) {
+    const mtype = new Set(['waist']);
+    bindChips(container.querySelector('[data-chips="mtype"]'), MEASUREMENT_TYPES, mtype, false);
+    container.querySelector('[data-submit="measure"]').addEventListener('click', function () {
+      const v = container.querySelector('#mea-value').value;
+      if (!v) { toast('填一下围度数值'); return; }
+      DB.put('body_measurements', {
+        type: Array.from(mtype)[0] || 'waist',
+        value_cm: num(v),
+        note: container.querySelector('#mea-note').value.trim() || null,
+        log_date: container.querySelector('#mea-date').value || todayStr(),
+      });
+      RecordView.notice = null;
+      App.render();
+      toast('已记录围度');
+    });
+  },
+
+  // ============ 月经 ============
+  renderPeriod() {
+    return subhead('月经') +
+      this.noticeBlock() +
+      '<div class="card">' +
+        '<div class="card-title">记一次月经周期</div>' +
+        '<div class="field"><div class="field-label">开始日期</div>' + dateField('pd-start') + '</div>' +
+        '<div class="field"><div class="field-label">结束日期 <span class="optional">（可选）</span></div><input type="date" id="pd-end" value=""></div>' +
+        '<div class="field"><div class="field-label">经量</div><div class="seg" data-chips="pflow">' + renderChips(PERIOD_FLOWS, new Set(['medium'])) + '</div></div>' +
+        '<div class="field"><div class="field-label">痛经程度</div><div class="seg" data-chips="ppain">' + renderChips(PERIOD_PAIN, new Set(['none'])) + '</div></div>' +
+        '<div class="field"><div class="field-label">备注 <span class="optional">（可选）</span></div><input type="text" id="pd-note" placeholder="如 有血块 / 情绪"></div>' +
+        '<button class="btn btn-primary btn-block" data-submit="period">保存</button>' +
+        '<div class="notice" style="margin-top:10px">' + esc(PERIOD_WARNING) + '</div>' +
+        '<div style="margin-top:12px">' + historyHtml('period_logs', function (r) {
+          const sub = [labelOf(PERIOD_FLOWS, r.flow), labelOf(PERIOD_PAIN, r.pain), r.note].filter(Boolean).join(' · ');
+          return '<div class="li-title">' + esc(r.start_date) + (r.end_date ? ' → ' + esc(r.end_date) : ' → 至今') + '</div>' + (sub ? '<div class="li-sub">' + esc(sub) + '</div>' : '');
+        }) + '</div>' +
+      '</div>';
+  },
+
+  bindPeriod(container) {
+    const pflow = new Set(['medium']);
+    const ppain = new Set(['none']);
+    bindChips(container.querySelector('[data-chips="pflow"]'), PERIOD_FLOWS, pflow, false);
+    bindChips(container.querySelector('[data-chips="ppain"]'), PERIOD_PAIN, ppain, false);
+    container.querySelector('[data-submit="period"]').addEventListener('click', function () {
+      const start = container.querySelector('#pd-start').value || todayStr();
+      DB.put('period_logs', {
+        start_date: start,
+        end_date: container.querySelector('#pd-end').value || null,
+        flow: Array.from(pflow)[0] || 'medium',
+        pain: Array.from(ppain)[0] || 'none',
+        note: container.querySelector('#pd-note').value.trim() || null,
+        log_date: start,
+      });
+      RecordView.notice = null;
+      App.render();
+      toast('已记录月经周期');
+    });
   },
 
   // ============ 作息与情绪 ============

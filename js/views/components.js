@@ -18,6 +18,18 @@ const ICONS = {
   metrics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l3.5-3.5"/><path d="M20.3 18a10 10 0 1 0-16.6 0"/></svg>',
   sleep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
   action: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg>',
+  weight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l3.5-3.5"/><path d="M20.3 18a10 10 0 1 0-16.6 0"/></svg>',
+  water: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7S6 9.4 6 13.8a6 6 0 0 0 12 0C18 9.4 12 2.7 12 2.7Z"/></svg>',
+  glucose: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L6 18a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l-4-9V3"/><path d="M8 15h8"/></svg>',
+  uric: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l5 7.5a2 2 0 0 1-1.7 3H6.7a2 2 0 0 1-1.7-3L10 8V3"/></svg>',
+  bp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 4 14 2.5-7H21"/></svg>',
+  measure: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="7" rx="1.5"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/></svg>',
+  period: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="15" r="1.2"/></svg>',
+  idea: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.8 1 1.6 1 2.5h6c0-.9.3-1.7 1-2.5A6 6 0 0 0 12 3Z"/></svg>',
+  milestone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18M5 4h13l-2.5 4 2.5 4H5"/></svg>',
+  checkup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/></svg>',
+  meds: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 3v18"/></svg>',
+  health: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 0-2 2V5Z"/><path d="M20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 1 2 2V5Z"/></svg>',
 };
 
 // 轻提示
@@ -70,20 +82,25 @@ function renderChips(options, selected, extraClass) {
   }).join('');
 }
 
-// 绑定 chip 单选 / 多选切换
+// 绑定 chip 单选 / 多选切换（点击后同步更新 .on 高亮状态）
 function bindChips(container, options, selectedSet, multi, onChange) {
-  container.querySelectorAll('.chip[data-key]').forEach(function (el) {
+  const chips = container.querySelectorAll('.chip[data-key]');
+  chips.forEach(function (el) {
     el.addEventListener('click', function () {
       const key = el.getAttribute('data-key');
       const opt = options.find(function (o) { return o.key === key; });
+      let on;
       if (!multi) {
         selectedSet.clear();
         selectedSet.add(key);
+        on = true;
+        chips.forEach(function (c) { c.classList.toggle('on', c === el); });
       } else {
-        if (selectedSet.has(key)) selectedSet.delete(key);
-        else selectedSet.add(key);
+        if (selectedSet.has(key)) { selectedSet.delete(key); on = false; }
+        else { selectedSet.add(key); on = true; }
+        el.classList.toggle('on', on);
       }
-      if (onChange) onChange(key, selectedSet.has(key), opt);
+      if (onChange) onChange(key, on, opt);
     });
   });
 }

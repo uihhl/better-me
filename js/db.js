@@ -18,6 +18,17 @@ const DB_TABLES = [
   'mood_logs',
   'weight_logs',
   'water_logs',
+  'ideas',
+  'startup_actions',
+  'milestones',
+  'glucose_logs',
+  'uric_acid_logs',
+  'bp_logs',
+  'body_measurements',
+  'period_logs',
+  'checkups',
+  'medications',
+  'reviews',
 ];
 
 const DEFAULT_PROFILE = {

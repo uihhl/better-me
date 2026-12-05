@@ -6,7 +6,7 @@
  *  业务数据保存在 localStorage，不在此缓存。
  */
 
-const CACHE = 'hb-v1';
+const CACHE = 'hb-v2';
 const ASSETS = [
   './',
   './index.html',
